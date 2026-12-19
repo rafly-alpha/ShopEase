@@ -49,7 +49,7 @@ Repositori tugas mata kuliah **Pemrograman Berbasis Kerangka Kerja (PBKK) / Web 
 
 1. **Clone repositori** dan masuk ke folder pertemuan yang ingin dijalankan (misalnya versi lengkap `Pert12-ShopEase-Full`):
    ```bash
-   git clone <URL-REPOSITORI-GITHUB>
+   git clone https://github.com/rafly-alpha/ShopEase.git
    cd ShopEase/Pert12-ShopEase-Full
    ```
 
