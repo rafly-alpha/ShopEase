@@ -1,0 +1,345 @@
+<!-- wp:paragraph -->
+<p><strong>Mata Kuliah:</strong> Pemrograman Berbasis Kerangka Kerja (PBKK) / Web Framework<br><strong>Topik:</strong> Pertemuan 10 — Penerapan Arsitektur MVC (Routing, Controller, dan View) pada CodeIgniter 4<br><strong>Studi Kasus:</strong> Aplikasi Toko Online <strong>ShopEase — Online Store</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:separator -->
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+<!-- /wp:separator -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">1. Pendahuluan</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Dalam pengembangan aplikasi web berskala menengah hingga besar, memisahkan pengelolaan data, logika bisnis, dan tampilan antarmuka merupakan fondasi penting agar kode tetap terstruktur, mudah dirawat (<em>maintainable</em>), dan siap dikembangkan secara bertahap. Pola arsitektur yang paling umum diterapkan pada framework web modern adalah <strong>MVC (Model–View–Controller)</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Pada tugas <strong>Pertemuan 10</strong> ini, saya membangun halaman awal (<em>Landing Page</em>) untuk aplikasi toko online <strong>ShopEase — Online Store</strong> menggunakan framework <strong>CodeIgniter 4 (v4.7.7)</strong> dan <strong>Bootstrap 5</strong>. Proyek ini disusun di dalam folder <code>Pert10-LandingPage</code> dengan tiga halaman utama yang saling terhubung melalui sistem routing CodeIgniter 4, yaitu <strong>Home (Landing Page)</strong>, <strong>About</strong>, dan <strong>Contact</strong>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Tujuan Praktikum</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li>Memahami konsep dan alur kerja arsitektur <strong>MVC</strong> pada CodeIgniter 4.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Mengonfigurasi <strong>Routing</strong> URL agar setiap alamat halaman diarahkan ke controller yang tepat.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Membangun <strong>Controller</strong> untuk mengelola logika halaman, menyiapkan data, dan menangani validasi formulir.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Membangun <strong>View</strong> dan <strong>View Layout</strong> responsif menggunakan Bootstrap 5.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Menampilkan halaman Home, About, dan Contact sesuai deskripsi produk <strong>ShopEase</strong>.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">2. Kaitan dengan Materi MVC pada CodeIgniter 4</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><strong>MVC (Model–View–Controller)</strong> membagi tanggung jawab aplikasi menjadi tiga lapisan yang saling independen:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Model:</strong> Bertanggung jawab menangani akses database, relasi tabel, dan aturan integritas data. Pada pengembangan penuh ShopEase nantinya, lapisan Model akan mengelola tabel <code>users</code>, <code>categories</code>, <code>products</code>, <code>carts</code>, <code>orders</code>, dan <code>payments</code> di database <code>db_shopease</code>.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>View:</strong> Bertanggung jawab merender tampilan antarmuka pengguna (HTML, CSS, Bootstrap 5, JavaScript) berdasarkan data yang dikirim oleh Controller tanpa mencampur logika bisnis.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Controller:</strong> Bertindak sebagai penghubung antara permintaan pengguna (<em>request</em>), Model, dan View. Controller memproses permintaan, menyiapkan data atau melakukan validasi input, lalu mengembalikan tampilan View sebagai <em>response</em>.</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>Selain tiga lapisan tersebut, CodeIgniter 4 menempatkan <strong>Routing</strong> (<code>app/Config/Routes.php</code>) di gerbang paling depan untuk menerjemahkan URL yang diakses pengguna ke method Controller yang sesuai.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Alur Request – Response pada ShopEase</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>User (Browser)
+   │  1. Mengakses URL (contoh: http://localhost:8080/ atau /about atau /contact)
+   ▼
+Routing (app/Config/Routes.php)
+   │  2. Mencocokkan pola URI dengan handler pada HomeController
+   ▼
+Controller (app/Controllers/HomeController.php)
+   │  3. Memproses logika aplikasi, menyiapkan array data (atau validasi POST)
+   │     [Tahap berikutnya: data diambil melalui Model dari MySQL]
+   ▼
+View (app/Views/layouts/main.php + app/Views/frontend/*.php)
+   │  4. Merender halaman HTML responsif berbasis Bootstrap 5
+   ▼
+User (Browser)
+      5. Menerima halaman web yang siap digunakan</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:quote -->
+<blockquote class="wp-block-quote"><!-- wp:paragraph -->
+<p><strong>Keterkaitan MVC pada Pertemuan 10:</strong> Fokus praktikum ini adalah membangun fondasi <strong>Routing → Controller → View</strong> secara rapi. Data katalog produk unggulan, kategori pilihan, dan alur transaksi telah dipisahkan dalam struktur array di <code>HomeController</code> sehingga ketika lapisan <strong>Model</strong> dan database MySQL diintegrasikan pada pertemuan berikutnya, seluruh tampilan View dan konfigurasi Routing dapat langsung digunakan kembali tanpa perubahan besar.</p>
+<!-- /wp:paragraph --></blockquote>
+<!-- /wp:quote -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">3. Struktur Folder Proyek</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Proyek diinisialisasi menggunakan Composer (<code>composer create-project codeigniter4/appstarter Pert10-LandingPage</code>) dengan pemisahan folder mengikuti konvensi MVC CodeIgniter 4:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>Pert10-LandingPage/
+├── app/
+│   ├── Config/
+│   │   ├── App.php                 # Konfigurasi baseURL &amp; clean URL (indexPage = '')
+│   │   └── Routes.php              # Pemetaan route GET /, /about, /contact &amp; POST /contact
+│   ├── Controllers/
+│   │   └── HomeController.php      # Controller utama (index, about, contact, submitContact)
+│   └── Views/
+│       ├── layouts/
+│       │   └── main.php            # View Layout utama (Navbar, Offcanvas Cart, Footer)
+│       └── frontend/
+│           ├── home.php            # Halaman Landing Page ShopEase
+│           ├── about.php           # Halaman Tentang ShopEase
+│           └── contact.php         # Halaman Kontak &amp; Formulir Pesan
+├── public/
+│   └── assets/
+│       ├── css/shopease.css        # Gaya visual kustom identitas ShopEase
+│       └── js/shopease.js          # Filter kategori, pencarian, modal detail, demo cart
+└── .env                            # Konfigurasi environment development</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">4. Implementasi Kode (Routing, Controller, dan View)</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">4.1 Konfigurasi Routing (<code>app/Config/Routes.php</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>File <code>Routes.php</code> memetakan setiap alamat URL ke method yang tepat di dalam <code>HomeController</code>. Dengan mengubah <code>$indexPage = ''</code> pada <code>app/Config/App.php</code>, alamat halaman menjadi lebih bersih tanpa menyertakan <code>index.php</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;?php
+
+use CodeIgniter\Router\RouteCollection;
+
+/** @var RouteCollection $routes */
+$routes-&gt;get('/', 'HomeController::index');
+$routes-&gt;get('about', 'HomeController::about');
+$routes-&gt;get('contact', 'HomeController::contact');
+$routes-&gt;post('contact', 'HomeController::submitContact');</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">4.2 Implementasi Controller (<code>app/Controllers/HomeController.php</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p><code>HomeController</code> bertanggung jawab menyiapkan data terstruktur untuk setiap halaman serta memvalidasi masukan pengguna pada formulir kontak menggunakan fitur <em>Validation</em> bawaan CodeIgniter 4.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;?php
+
+namespace App\Controllers;
+
+class HomeController extends BaseController
+{
+    public function index(): string
+    {
+        return view('frontend/home', [
+            'title'      =&gt; 'ShopEase — Belanja Online Mudah &amp; Aman',
+            'activePage' =&gt; 'home',
+            'categories' =&gt; $categories, // Elektronik, Fashion, Aksesoris, Rumah Tangga, Kecantikan
+            'products'   =&gt; $products,   // 8 produk unggulan dengan harga IDR &amp; stok
+            'steps'      =&gt; $steps,      // 6 langkah alur transaksi
+        ]);
+    }
+
+    public function about(): string
+    {
+        return view('frontend/about', [
+            'title'            =&gt; 'Tentang Kami — ShopEase Online Store',
+            'activePage'       =&gt; 'about',
+            'customerFeatures' =&gt; $customerFeatures,
+            'adminFeatures'    =&gt; $adminFeatures,
+            'actors'           =&gt; $actors,
+            'techStack'        =&gt; $techStack,
+        ]);
+    }
+
+    public function contact(): string
+    {
+        return view('frontend/contact', [
+            'title'      =&gt; 'Hubungi Kami — ShopEase Online Store',
+            'activePage' =&gt; 'contact',
+            'faqs'       =&gt; $faqs,
+        ]);
+    }
+
+    public function submitContact()
+    {
+        $rules = [
+            'name'    =&gt; 'required|min_length[3]|max_length[100]',
+            'email'   =&gt; 'required|valid_email|max_length[120]',
+            'subject' =&gt; 'required|min_length[4]|max_length[150]',
+            'message' =&gt; 'required|min_length[10]|max_length[1000]',
+        ];
+
+        if (! $this-&gt;validate($rules)) {
+            return redirect()-&gt;back()-&gt;withInput()-&gt;with('errors', $this-&gt;validator-&gt;getErrors());
+        }
+
+        $senderName = esc($this-&gt;request-&gt;getPost('name'));
+        return redirect()-&gt;to(site_url('contact'))
+            -&gt;with('success', "Terima kasih, {$senderName}! Pesan Anda telah kami terima.");
+    }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">4.3 Penerapan View Layout (<code>app/Views/layouts/main.php</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Untuk menjaga konsistensi navigasi dan menghindari pengulangan kode HTML di setiap halaman, dibuat template induk <code>layouts/main.php</code> yang memuat Bootstrap 5.3, Bootstrap Icons, Navbar sticky, Offcanvas Keranjang Belanja, dan Footer. Setiap halaman anak cukup memanggil <code>&lt;?= $this-&gt;extend('layouts/main') ?&gt;</code> dan mengisi konten pada <code>&lt;?= $this-&gt;section('content') ?&gt;</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;!-- app/Views/layouts/main.php --&gt;
+&lt;main class="flex-grow-1"&gt;
+    &lt;?= $this-&gt;renderSection('content') ?&gt;
+&lt;/main&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">5. Hasil Tampilan Aplikasi &amp; Dokumentasi</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Aplikasi dijalankan melalui server pengembangan bawaan CodeIgniter 4 menggunakan perintah <code>php spark serve</code> pada alamat <code>http://localhost:8080/</code>. Berikut dokumentasi hasil implementasi setiap bagian dan halaman aplikasi ShopEase:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.1 Halaman Home — Hero Banner (<code>GET /</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Halaman utama menampilkan navbar navigasi (<em>Home, Kategori, Produk, About, Contact</em>, serta tombol <em>Keranjang</em>), Hero Banner bertema biru khas ShopEase lengkap dengan kolom pencarian produk, tombol aksi <em>Belanja Sekarang</em>, metrik singkat toko, serta kartu <em>Sorotan Hari Ini</em>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="dokumentasi/Screenshot 2026-12-19 095738.png" alt="Tampilan Hero Banner Halaman Home ShopEase di localhost:8080"/><figcaption class="wp-element-caption">Gambar 1. Tampilan Hero Banner Halaman Home ShopEase (File: Screenshot 2026-12-19 095738.png)</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.2 Bagian Kategori Pilihan (<code>/#kategori</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Menampilkan 5 kategori utama sesuai deskripsi aplikasi (<strong>Elektronik, Fashion, Aksesoris, Rumah Tangga,</strong> dan <strong>Kecantikan</strong>). Setiap kartu kategori bersifat interaktif untuk memfilter daftar produk unggulan secara langsung, dilengkapi tombol <em>Tampilkan Semua</em>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="dokumentasi/Screenshot 2026-12-19 095748.png" alt="Tampilan Kategori Pilihan ShopEase"/><figcaption class="wp-element-caption">Gambar 2. Bagian Kategori Pilihan pada Landing Page ShopEase (File: Screenshot 2026-12-19 095748.png)</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.3 Bagian Produk Unggulan (<code>/#produk-unggulan</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Menampilkan daftar produk aktif dalam tata letak grid responsif 4 kolom. Setiap kartu memuat kategori, nama produk, deskripsi singkat, badge status (<em>Terlaris, Favorit, Baru, Hemat</em>), informasi stok, harga dalam format Rupiah (IDR), tombol <em>+ Keranjang</em>, dan tombol pratinjau detail produk.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="dokumentasi/Screenshot 2026-12-19 095802.png" alt="Tampilan Katalog Produk Unggulan ShopEase"/><figcaption class="wp-element-caption">Gambar 3. Katalog Produk Unggulan ShopEase dengan harga IDR dan informasi stok (File: Screenshot 2026-12-19 095802.png)</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.4 Bagian Alur Transaksi (6 Langkah Mudah Berbelanja)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Menjelaskan alur proses bisnis belanja di ShopEase secara ringkas dan mudah dipahami pelanggan, mulai dari <em>Pilih Produk</em>, <em>Tambah ke Keranjang</em>, <em>Checkout &amp; Pesan</em>, <em>Upload Bukti Bayar</em>, <em>Proses &amp; Pengiriman</em>, hingga <em>Pesanan Selesai</em>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="dokumentasi/Screenshot 2026-12-19 095822.png" alt="Tampilan 6 Langkah Mudah Berbelanja di ShopEase"/><figcaption class="wp-element-caption">Gambar 4. Bagian Alur Transaksi 6 Langkah Mudah Berbelanja (File: Screenshot 2026-12-19 095822.png)</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.5 Halaman About (<code>GET /about</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Halaman About dirender oleh <code>HomeController::about</code> dan menyajikan ringkasan produk <strong>ShopEase</strong>, latar belakang digitalisasi penjualan, fokus tujuan pengembangan, perbandingan fitur <em>Customer</em> dan <em>Admin/Operator</em>, pembagian peran pengguna (RBAC), serta teknologi yang digunakan.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="dokumentasi/Screenshot 2026-12-19 095834.png" alt="Tampilan Halaman About ShopEase di localhost:8080/about"/><figcaption class="wp-element-caption">Gambar 5. Halaman About — Tentang ShopEase (File: Screenshot 2026-12-19 095834.png)</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">5.6 Halaman Contact (<code>GET /contact</code> &amp; <code>POST /contact</code>)</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Halaman Contact dirender oleh <code>HomeController::contact</code> yang menampilkan informasi layanan pelanggan (alamat contoh, email resmi, telepon, jam operasional), FAQ singkat, serta Formulir Kontak yang dilindungi token CSRF (<code>csrf_field()</code>) dan validasi server-side CodeIgniter 4.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
+<figure class="wp-block-image size-large"><img src="dokumentasi/Screenshot 2026-12-19 095843.png" alt="Tampilan Halaman Contact ShopEase di localhost:8080/contact"/><figcaption class="wp-element-caption">Gambar 6. Halaman Contact — Informasi Toko dan Formulir Kontak (File: Screenshot 2026-12-19 095843.png)</figcaption></figure>
+<!-- /wp:image -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">6. Tabel Verifikasi Pengujian Routing &amp; Halaman</h2>
+<!-- /wp:heading -->
+
+<!-- wp:table -->
+<figure class="wp-block-table"><table class="has-fixed-layout"><thead><tr><th>No</th><th>Endpoint URL</th><th>Method</th><th>Handler Controller</th><th>Status HTTP</th><th>Hasil Pengujian</th></tr></thead><tbody><tr><td>1</td><td><code>/</code></td><td>GET</td><td><code>HomeController::index</code></td><td>200 OK</td><td>Landing Page tampil lengkap, filter kategori &amp; pratinjau keranjang berfungsi.</td></tr><tr><td>2</td><td><code>/about</code></td><td>GET</td><td><code>HomeController::about</code></td><td>200 OK</td><td>Deskripsi toko, tujuan, fitur, aktor, dan stack teknologi tampil rapi.</td></tr><tr><td>3</td><td><code>/contact</code></td><td>GET</td><td><code>HomeController::contact</code></td><td>200 OK</td><td>Info kontak toko, FAQ, dan formulir tampil responsif.</td></tr><tr><td>4</td><td><code>/contact</code></td><td>POST</td><td><code>HomeController::submitContact</code></td><td>302 → 200</td><td>Validasi input &amp; proteksi CSRF berjalan; pesan sukses tampil via flashdata.</td></tr></tbody></table></figure>
+<!-- /wp:table -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">7. Kesimpulan</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Berdasarkan hasil implementasi dan pengujian pada praktikum Pertemuan 10 ini, dapat disimpulkan bahwa penerapan arsitektur <strong>MVC</strong> pada <strong>CodeIgniter 4</strong> membuat pembangunan halaman awal (<em>Landing Page</em>) aplikasi <strong>ShopEase</strong> menjadi sangat terstruktur:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list {"ordered":true} -->
+<ol class="wp-block-list"><!-- wp:list-item -->
+<li><strong>Routing</strong> memisahkan alamat URL bersih (<code>/</code>, <code>/about</code>, <code>/contact</code>) dari lokasi file fisik.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>Controller</strong> (<code>HomeController</code>) memusatkan pengelolaan data halaman dan validasi formulir tanpa mencampurkannya ke kode HTML.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li><strong>View &amp; View Layout</strong> (<code>layouts/main.php</code> dan <code>frontend/*.php</code>) menghasilkan antarmuka Bootstrap 5 yang konsisten, rapi, dan responsif di berbagai ukuran layar.</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Struktur ini siap dilanjutkan ke tahap integrasi <strong>Model</strong> dan database MySQL (<code>db_shopease</code>) pada pertemuan berikutnya untuk membangun katalog dinamis, autentikasi, keranjang, dan transaksi penuh.</li>
+<!-- /wp:list-item --></ol>
+<!-- /wp:list -->
+
+<!-- wp:heading {"level":2} -->
+<h2 class="wp-block-heading">8. Referensi</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list"><!-- wp:list-item -->
+<li>CodeIgniter 4 Official User Guide — <em>Routing, Controllers, Views &amp; View Layouts</em> (<a href="https://codeigniter.com/user_guide/" target="_blank" rel="noreferrer noopener">https://codeigniter.com/user_guide/</a>)</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Bootstrap 5.3 Documentation (<a href="https://getbootstrap.com/docs/5.3/" target="_blank" rel="noreferrer noopener">https://getbootstrap.com/docs/5.3/</a>)</li>
+<!-- /wp:list-item --><!-- wp:list-item -->
+<li>Product Requirement Document (PRD) <em>ShopEase — Aplikasi Toko Online Berbasis CodeIgniter 4</em> (Versi 1.0).</li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->

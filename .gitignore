@@ -1,0 +1,31 @@
+# Dependencies
+**/vendor/
+**/node_modules/
+
+# Environment files
+**/.env
+
+# CodeIgniter 4 runtime & cache files
+**/writable/cache/*
+!**/writable/cache/index.html
+**/writable/debugbar/*
+!**/writable/debugbar/.htaccess
+**/writable/logs/*
+!**/writable/logs/index.html
+**/writable/session/*
+!**/writable/session/index.html
+**/writable/uploads/*
+!**/writable/uploads/index.html
+
+# Uploaded test payment proofs / product images (keep folder structure via .gitkeep if needed)
+**/public/uploads/payments/*
+!**/public/uploads/payments/.gitkeep
+**/public/uploads/products/*
+!**/public/uploads/products/.gitkeep
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
